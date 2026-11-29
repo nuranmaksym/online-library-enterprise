@@ -1,0 +1,11 @@
+{% comment %}Кнопка «Полезно 👍» со счётчиком. Свою рецензию отметить нельзя (кнопка отключена, счётчик виден).{% endcomment %}
+{% if review.user_id == request.user.id %}
+  <button type="button" class="like-btn" disabled title="Нельзя отмечать собственную рецензию" aria-label="Полезно: {{ review.likes_count }}">
+    <span>Полезно 👍</span><span class="like-btn__count">{{ review.likes_count }}</span>
+  </button>
+{% else %}
+  <button type="button" class="like-btn" data-like-url="{% url 'review-like' review.pk %}"
+          aria-pressed="{% if review.liked_by_me %}true{% else %}false{% endif %}" aria-label="Полезно: {{ review.likes_count }}">
+    <span>Полезно 👍</span><span class="like-btn__count">{{ review.likes_count }}</span>
+  </button>
+{% endif %}

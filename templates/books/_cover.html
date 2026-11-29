@@ -1,0 +1,12 @@
+{% comment %}
+Обложка книги: файл или Open Library (Book.get_cover_url). Если картинка не загрузилась, показывается типографская заглушка.
+static=True убирает ссылку (страница книги).
+{% endcomment %}
+{% if static %}<div{% else %}<a href="{{ book.get_absolute_url }}" aria-label="{{ book.title }}, {{ book.author.full_name }}"{% endif %} class="cover{% if static %} cover--static{% endif %}">
+  <img class="cover__img" src="{{ book.get_cover_url }}" alt="{% if static %}Обложка книги «{{ book.title }}»{% endif %}" loading="lazy"
+       onerror="this.hidden=true;this.nextElementSibling.hidden=false;">
+  <span class="cover__fallback tone-{{ book.cover_tone }}" hidden>
+    <span class="cover__fallback-title">{{ book.title }}</span>
+    <span class="cover__fallback-author">{{ book.author.full_name }}</span>
+  </span>
+{% if static %}</div>{% else %}</a>{% endif %}

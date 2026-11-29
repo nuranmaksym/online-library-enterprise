@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Главная{% endblock %}
+
+{% block content %}
+<section class="home-hero">
+  <div class="home-hero__text">
+    <p class="eyebrow">Онлайн-библиотека</p>
+    <h1 class="hero__title">Университетская цифровая библиотека: каталог литературы и рецензий</h1>
+    <p class="hero__lead">Книги на русском, казахском и английском языках, авторы и честные отзывы студентов. Найдите следующую книгу за минуту и ведите свою полку.</p>
+  </div>
+  <form class="hero__search live-search" action="{% url 'books:book_list' %}" method="get" role="search"
+        data-live-search data-api="{% url 'book-list' %}" data-detail-url="{% url 'books:book_detail' pk=0 %}"
+        data-catalog-url="{% url 'books:book_list' %}">
+    <label for="hero-q" class="visually-hidden">Поиск по каталогу</label>
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <input id="hero-q" class="hero__input" type="search" name="q" placeholder="Название книги или имя автора">
+    <button type="submit" class="btn btn-accent">Найти</button>
+    <ul class="live-search__list" role="listbox" aria-label="Подсказки" hidden></ul>
+  </form>
+</section>
+
+{% if genres %}
+  <nav class="genre-chips" aria-label="Быстрые фильтры по жанрам">
+    <a class="chip chip--all" href="{% url 'books:book_list' %}">Все книги</a>
+    {% for value, label in genres %}<a class="chip" href="{% url 'books:book_list' %}?genre={{ value }}">{{ label }}</a>{% endfor %}
+  </nav>
+{% endif %}
+
+<section class="stats" aria-label="Статистика библиотеки">
+  <div class="stat">
+    <span class="stat__icon" aria-hidden="true"><i class="bi bi-journal-bookmark-fill"></i></span>
+    <span class="stat__body"><span class="stat__num" data-count="{{ books_total }}">{{ books_total }}</span><span class="stat__label">книг в каталоге</span></span>
+  </div>
+  <div class="stat">
+    <span class="stat__icon stat__icon--mint" aria-hidden="true"><i class="bi bi-people-fill"></i></span>
+    <span class="stat__body"><span class="stat__num" data-count="{{ readers_total }}">{{ readers_total }}</span><span class="stat__label">активных читателей</span></span>
+  </div>
+  <div class="stat">
+    <span class="stat__icon stat__icon--peach" aria-hidden="true"><i class="bi bi-feather"></i></span>
+    <span class="stat__body"><span class="stat__num" data-count="{{ authors_total }}">{{ authors_total }}</span><span class="stat__label">авторов</span></span>
+  </div>
+  {% if top_authors %}
+    <div class="stat stat--wide">
+      <span class="stat__label">Топ авторов по числу книг</span>
+      <ul class="top-authors">
+        {% for author in top_authors %}
+          <li><a href="{{ author.get_absolute_url }}"><span class="top-authors__rank">{{ forloop.counter }}</span>{{ author.full_name }}<span class="top-authors__count">{{ author.books_count }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+</section>
+
+{% if latest_books %}
+<section class="block">
+  <div class="block__head">
+    <h2 class="section-title">Новые поступления</h2>
+    <a class="link-soft" href="{% url 'books:book_list' %}?sort=newest">Все новинки</a>
+  </div>
+  <div class="book-grid">
+    {% for book in latest_books %}{% include "books/_book_card.html" %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if top_books %}
+<section class="block">
+  <div class="block__head">
+    <h2 class="section-title">Выбор читателей</h2>
+    <a class="link-soft" href="{% url 'books:book_list' %}?sort=rating">Весь каталог</a>
+  </div>
+  <div class="book-grid">
+    {% for book in top_books %}{% include "books/_book_card.html" %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if not user.is_authenticated %}
+<section class="cta">
+  <div>
+    <h2 class="section-title">Прочитали книгу?</h2>
+    <p class="cta__text">Зарегистрируйтесь, чтобы вести свою полку, следить за прогрессом чтения, сохранять цитаты и делиться впечатлениями с другими студентами.</p>
+  </div>
+  <div class="cta__actions">
+    <a class="btn btn-accent" href="{% url 'users:register' %}">Создать аккаунт</a>
+    <a class="btn btn-soft" href="{% url 'users:login' %}">Войти</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

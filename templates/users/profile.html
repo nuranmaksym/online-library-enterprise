@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load static reviews_tags %}
+{% block title %}Мой профиль{% endblock %}
+
+{% block content %}
+<header class="page-head profile-head">
+  <div class="profile-head__user">
+    <span class="avatar avatar--xl" aria-hidden="true">{{ user.username|slice:":1"|upper }}</span>
+    <div>
+      <h1 class="page-title">{{ user.username }}</h1>
+      <p class="page-sub">{{ user.email }} · на сайте с {{ user.date_joined|date:"d E Y" }}</p>
+      <span class="role-badge">{{ user.role_label }}</span>
+    </div>
+  </div>
+  <a class="btn btn-accent rounded-pill" href="{% url 'books:book_list' %}"><i class="bi bi-search me-1" aria-hidden="true"></i>Найти книгу</a>
+</header>
+
+<div class="profile-layout">
+  <div class="profile-main">
+    <ul class="tabs-bar nav" role="tablist" aria-label="Разделы личного кабинета">
+      {% for tab in shelf_tabs %}
+        <li class="nav-item" role="presentation">
+          <button class="nav-link {% if forloop.first %}active{% endif %}" id="tab-{{ tab.key }}" type="button" role="tab"
+                  data-bs-toggle="tab" data-bs-target="#pane-{{ tab.key }}" data-profile-tab
+                  aria-controls="pane-{{ tab.key }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">
+            <i class="bi {{ tab.icon }}" aria-hidden="true"></i>{{ tab.label }}
+            <span class="tab-count" data-shelf-count="{{ tab.key }}">{{ tab.entries|length }}</span>
+          </button>
+        </li>
+      {% endfor %}
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-reviews" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#pane-reviews"
+                data-profile-tab aria-controls="pane-reviews" aria-selected="false">
+          <i class="bi bi-chat-square-text" aria-hidden="true"></i>Мои рецензии
+          <span class="tab-count">{{ reviews_total }}</span>
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+      {% for tab in shelf_tabs %}
+        <div class="tab-pane fade {% if forloop.first %}show active{% endif %}" id="pane-{{ tab.key }}" role="tabpanel"
+             aria-labelledby="tab-{{ tab.key }}" tabindex="0">
+          <div class="shelf-grid" data-shelf-grid="{{ tab.key }}">
+            {% for item in tab.entries %}{% include "bookshelf/_shelf_item.html" %}{% endfor %}
+          </div>
+          <div class="empty-state empty-state--inline" data-shelf-empty="{{ tab.key }}" {% if tab.entries %}hidden{% endif %}>
+            <i class="bi {{ tab.icon }} empty-state__icon" aria-hidden="true"></i>
+            <p class="empty-state__text">В разделе «{{ tab.label }}» пока пусто.</p>
+            <a class="btn btn-soft btn-sm rounded-pill" href="{% url 'books:book_list' %}">Выбрать книгу в каталоге</a>
+          </div>
+        </div>
+      {% endfor %}
+      <div class="tab-pane fade" id="pane-reviews" role="tabpanel" aria-labelledby="tab-reviews" tabindex="0">
+        {% user_reviews user %}
+      </div>
+    </div>
+  </div>
+
+  <aside class="profile-side" aria-label="Статистика читателя">
+    <section class="side-card" data-profile-stats data-stats-url="{% url 'bookshelf-stats' %}" aria-labelledby="stats-title">
+      <div class="side-card__head">
+        <h2 class="side-card__title" id="stats-title">Статистика читателя</h2>
+        <span class="side-card__hint">{{ shelf_total }} на полке</span>
+      </div>
+      <div class="gauge-pair">
+        {% include "partials/_gauge.html" with percent=read_share label="Прочитано" size="gauge--sm" %}
+        {% include "partials/_gauge.html" with percent=reading_stats.avg_progress label="В процессе" size="gauge--sm" %}
+      </div>
+      <p class="gauge-caption">Слева: доля прочитанных книг на полке. Справа: средний прогресс по книгам «Читаю сейчас».</p>
+      <dl class="metric-list">
+        <div><dt><i class="bi bi-check2-circle" aria-hidden="true"></i>Прочитано книг</dt><dd data-stat="books_read">{{ reading_stats.books_read }}</dd></div>
+        <div><dt><i class="bi bi-file-earmark-text" aria-hidden="true"></i>Прочитано страниц</dt><dd data-stat="pages_read">{{ reading_stats.pages_read }}</dd></div>
+        <div><dt><i class="bi bi-book-half" aria-hidden="true"></i>Читаю сейчас</dt><dd data-stat="active_books">{{ reading_stats.active_books }}</dd></div>
+        <div><dt><i class="bi bi-chat-square-text" aria-hidden="true"></i>Рецензий</dt><dd>{{ reviews_total }}</dd></div>
+        <div>
+          <dt><i class="bi bi-stars" aria-hidden="true"></i>Любимый жанр</dt>
+          <dd data-stat="favorite_genre">{% if reading_stats.favorite_genre %}<span class="tag tag--genre">{{ reading_stats.favorite_genre.label }}</span>{% else %}<span class="text-muted-ui">пока нет</span>{% endif %}</dd>
+        </div>
+      </dl>
+    </section>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'js/profile.js' %}" defer></script>{% endblock %}

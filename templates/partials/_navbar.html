@@ -1,0 +1,60 @@
+{% with current=request.resolver_match.view_name %}
+<header class="site-header">
+  <nav class="site-nav" aria-label="Основная навигация">
+    <a class="brand" href="{% url 'books:home' %}">
+      <span class="brand__mark" aria-hidden="true"><i class="bi bi-book-half"></i></span>
+      <span class="brand__name">Онлайн-библиотека</span>
+    </a>
+
+    <ul class="site-nav__links">
+      <li><a class="nav-pill {% if current == 'books:book_list' or current == 'books:book_detail' %}active{% endif %}" href="{% url 'books:book_list' %}">Каталог</a></li>
+      <li><a class="nav-pill {% if current == 'books:author_list' or current == 'books:author_detail' %}active{% endif %}" href="{% url 'books:author_list' %}">Авторы</a></li>
+    </ul>
+
+    {# Живой поиск: подсказки приходят из /api/books/?search=... (static/js/live-search.js) #}
+    <form class="nav-search live-search" role="search" action="{% url 'books:book_list' %}" method="get"
+          data-live-search data-api="{% url 'book-list' %}" data-detail-url="{% url 'books:book_detail' pk=0 %}"
+          data-catalog-url="{% url 'books:book_list' %}">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <input class="nav-search__input" type="search" name="q" value="{{ request.GET.q }}"
+             placeholder="Поиск книг и авторов" aria-label="Поиск по каталогу">
+      <ul class="live-search__list" role="listbox" aria-label="Подсказки" hidden></ul>
+    </form>
+
+    <div class="site-nav__tools">
+      <div class="theme-toggle" role="group" aria-label="Тема оформления" data-theme-toggle>
+        <button type="button" class="theme-toggle__btn" data-theme-set="light" aria-pressed="true"><i class="bi bi-sun" aria-hidden="true"></i><span>Светлая</span></button>
+        <button type="button" class="theme-toggle__btn" data-theme-set="dark" aria-pressed="false"><i class="bi bi-moon-stars" aria-hidden="true"></i><span>Тёмная</span></button>
+      </div>
+
+      {% if user.is_authenticated %}
+        <div class="dropdown">
+          <button class="avatar-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Меню пользователя {{ user.username }}">
+            <span class="avatar avatar--nav" aria-hidden="true">{{ user.username|slice:":1"|upper }}</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end menu-surface">
+            <li class="menu-user"><strong>{{ user.username }}</strong><span class="role-badge">{{ user.role_label }}</span></li>
+            <li><a class="dropdown-item" href="{% url 'users:profile' %}">Мой профиль</a></li>
+            <li><a class="dropdown-item" href="{% url 'users:profile' %}#pane-reading">Моя полка</a></li>
+            {% if user.is_staff %}
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{% url 'books:book_create' %}">Добавить книгу</a></li>
+              <li><a class="dropdown-item" href="{% url 'books:author_create' %}">Добавить автора</a></li>
+            {% endif %}
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <form method="post" action="{% url 'users:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="dropdown-item">Выйти</button>
+              </form>
+            </li>
+          </ul>
+        </div>
+      {% else %}
+        <a class="btn btn-nav" href="{% url 'users:login' %}">Войти</a>
+        <a class="btn btn-accent btn-sm" href="{% url 'users:register' %}">Регистрация</a>
+      {% endif %}
+    </div>
+  </nav>
+</header>
+{% endwith %}

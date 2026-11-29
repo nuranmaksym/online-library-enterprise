@@ -1,0 +1,45 @@
+{% comment %}Цитаты читателей: список и форма добавления без перезагрузки (static/js/quotes.js, API /api/books/<id>/quotes/).{% endcomment %}
+<section class="block-card" id="quotes" aria-labelledby="quotes-title" data-quotes data-api="{% url 'book-quotes' book.pk %}"
+         data-delete-template="{% url 'quote-detail' 0 %}" data-me="{{ user.id|default:'' }}" data-staff="{% if user.is_staff %}1{% endif %}"
+         data-book-pages="{{ book.pages|default:'' }}">
+  <div class="block-card__head">
+    <h2 id="quotes-title" class="block-card__title">Цитаты читателей</h2>
+    <span class="count-pill" data-quotes-count>{{ quotes_total }}</span>
+  </div>
+
+  {% if user.is_authenticated %}
+    <form class="quote-form" data-quote-form novalidate>
+      <label class="visually-hidden" for="quote-text">Текст цитаты</label>
+      <textarea id="quote-text" class="form-control form-control--soft" name="text" rows="3" maxlength="1000"
+                placeholder="Запишите фразу из книги, которую хочется сохранить" required></textarea>
+      <div class="quote-form__row">
+        <label class="visually-hidden" for="quote-page">Страница</label>
+        <input id="quote-page" class="form-control form-control--pill quote-form__page" type="number" name="page" min="1"
+               {% if book.pages %}max="{{ book.pages }}"{% endif %} placeholder="Стр.">
+        <button type="submit" class="btn btn-accent btn-sm"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Добавить цитату</button>
+      </div>
+      <p class="field-error" data-quote-error role="alert"></p>
+    </form>
+  {% else %}
+    <p class="hint-row"><i class="bi bi-quote" aria-hidden="true"></i>
+      <a class="link-soft" href="{% url 'users:login' %}?next={{ request.path }}">Войдите</a>, чтобы сохранить свою цитату из этой книги.</p>
+  {% endif %}
+
+  <ul class="quote-list" data-quote-list>
+    {% for quote in quotes %}
+      <li class="quote" data-quote-id="{{ quote.pk }}">
+        <blockquote class="quote__text">{{ quote.text|linebreaksbr }}</blockquote>
+        <div class="quote__meta">
+          <span class="avatar avatar--xs" aria-hidden="true">{{ quote.user.username|slice:":1"|upper }}</span>
+          <span class="quote__user">{{ quote.user.username }}</span>
+          {% if quote.page %}<span class="tag tag--pages">стр. {{ quote.page }}</span>{% endif %}
+          <span class="quote__date">{{ quote.created_at|date:"d E Y" }}</span>
+          {% if quote.user_id == user.id or user.is_staff %}
+            <button type="button" class="icon-btn icon-btn--danger quote__delete" data-quote-delete title="Удалить цитату" aria-label="Удалить цитату"><i class="bi bi-trash3" aria-hidden="true"></i></button>
+          {% endif %}
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+  <p class="hint-row" data-quotes-empty {% if quotes %}hidden{% endif %}><i class="bi bi-quote" aria-hidden="true"></i>Цитат пока нет. Станьте первым, кто добавит.</p>
+</section>

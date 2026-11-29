@@ -1,0 +1,7 @@
+{% comment %}Язык, жанр, возрастной рейтинг и объём книги в виде пастельных меток.{% endcomment %}
+<div class="book-tags">
+  <span class="tag tag--lang tag--{{ book.language }}" title="{{ book.get_language_display }}">{{ book.language|upper }}</span>
+  {% if book.genre %}<span class="tag tag--genre">{{ book.get_genre_display }}</span>{% endif %}
+  <span class="tag tag--age" title="Возрастное ограничение">{{ book.age_rating }}</span>
+  {% if book.pages %}<span class="tag tag--pages">{{ book.pages }} стр.</span>{% endif %}
+</div>

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load static reviews_tags bookshelf_tags %}
+{% block title %}{{ book.title }}{% endblock %}
+
+{% block content %}
+<nav aria-label="Навигация" class="crumbs">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'books:book_list' %}">Каталог</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ book.title }}</li>
+  </ol>
+</nav>
+
+<div class="detail-layout">
+  <div class="detail-main">
+    <header class="detail-head">
+      {% if user.is_staff %}
+        <div class="panel-tools">
+          <a class="icon-btn" href="{% url 'books:book_update' book.pk %}" title="Редактировать" aria-label="Редактировать книгу"><i class="bi bi-pencil-square" aria-hidden="true"></i></a>
+          <a class="icon-btn icon-btn--danger" href="{% url 'books:book_delete' book.pk %}" title="Удалить" aria-label="Удалить книгу"><i class="bi bi-trash3" aria-hidden="true"></i></a>
+        </div>
+      {% endif %}
+      <h1 class="page-title">{{ book.title }}</h1>
+      <p class="detail-head__author"><a class="link-soft" href="{{ book.author.get_absolute_url }}">{{ book.author.full_name }}</a>, {{ book.published_year }}</p>
+      <div class="detail-head__chips">
+        <span class="tag tag--lang tag--{{ book.language }}"><i class="bi bi-translate" aria-hidden="true"></i>{{ book.get_language_display }}</span>
+        {% if book.genre %}<span class="tag tag--genre"><i class="bi bi-bookmarks" aria-hidden="true"></i>{{ book.get_genre_display }}</span>{% endif %}
+        <span class="tag tag--age" title="Возрастное ограничение"><i class="bi bi-shield-check" aria-hidden="true"></i>{{ book.age_rating }}</span>
+        {% if book.pages %}<span class="tag tag--pages"><i class="bi bi-file-earmark-text" aria-hidden="true"></i>{{ book.pages }} стр.</span>{% endif %}
+        {% if reviews_total %}
+          <a class="chip" href="#reviews" data-hero-rating>{% stars avg_rating %} <strong>{{ avg_rating|floatformat:1 }}</strong> · отзывов: {{ reviews_total }}</a>
+        {% else %}
+          <a class="chip" href="#reviews" data-hero-rating><i class="bi bi-chat-square-text" aria-hidden="true"></i>Пока без отзывов</a>
+        {% endif %}
+      </div>
+    </header>
+
+    <section class="block-card" aria-labelledby="about-title">
+      <h2 id="about-title" class="block-card__title">О книге</h2>
+      <div class="prose">
+        {% if book.description %}{{ book.description|linebreaks }}{% else %}<p class="text-muted-ui">Описание пока не добавлено.</p>{% endif %}
+      </div>
+    </section>
+
+    {% include "books/_quotes.html" %}
+
+    {% review_section book %}
+
+    {% if similar_books %}
+    <section class="similar" aria-labelledby="similar-title" data-carousel>
+      <div class="block__head">
+        <h2 id="similar-title" class="block-card__title">Похожие книги</h2>
+        <div class="carousel-nav" role="group" aria-label="Листать список">
+          <button type="button" class="icon-btn" data-carousel-prev aria-label="Назад"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+          <button type="button" class="icon-btn" data-carousel-next aria-label="Вперёд"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+      </div>
+      <div class="carousel-row" data-carousel-track tabindex="0">
+        {% for book in similar_books %}<div class="carousel-row__item">{% include "books/_book_card.html" %}</div>{% endfor %}
+      </div>
+    </section>
+    {% endif %}
+  </div>
+
+  <aside class="detail-side" aria-label="Сведения о книге">
+    <div class="side-card side-card--cover">
+      {% include "books/_cover.html" with static=True %}
+    </div>
+
+    {% shelf_control book "detail" %}
+
+    <section class="side-card" aria-labelledby="meta-title">
+      <h2 id="meta-title" class="side-card__title">О издании</h2>
+      <dl class="meta-table">
+        <div><dt>Автор</dt><dd><a class="link-soft" href="{{ book.author.get_absolute_url }}">{{ book.author.full_name }}</a></dd></div>
+        <div><dt>Издательство</dt><dd>{% if book.publisher %}{{ book.publisher }}{% else %}Не указано{% endif %}</dd></div>
+        <div><dt>Страниц</dt><dd>{% if book.pages %}{{ book.pages }}{% else %}Не указано{% endif %}</dd></div>
+        <div><dt>Язык</dt><dd>{{ book.get_language_display }}</dd></div>
+        <div><dt>Год издания</dt><dd>{{ book.published_year }}</dd></div>
+        <div><dt>ISBN</dt><dd class="meta-table__mono">{{ book.isbn }}</dd></div>
+      </dl>
+    </section>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/quotes.js' %}" defer></script>
+<script src="{% static 'js/carousel.js' %}" defer></script>
+{% endblock %}

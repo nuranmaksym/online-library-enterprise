@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card auth-card--wide">
+    <h1 class="page-title">{{ page_title }}</h1>
+    <form method="post" {% if multipart %}enctype="multipart/form-data"{% endif %} novalidate
+          {% if api_url %}data-ajax data-endpoint="{{ api_url }}" data-method="{{ api_method }}" data-success="{{ success_pattern }}" data-flash="{{ api_flash }}"{% endif %}>
+      {% csrf_token %}
+      {% include "partials/_form_fields.html" %}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-accent btn-lg rounded-pill">{{ submit_label }}</button>
+        <a class="btn btn-soft btn-lg rounded-pill" href="{% if object.pk %}{{ object.get_absolute_url }}{% else %}{{ cancel_url }}{% endif %}">Отмена</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

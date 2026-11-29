@@ -1,0 +1,81 @@
+{% load reviews_tags %}
+<section class="block-card reviews" id="reviews" aria-labelledby="reviews-title" data-reviews data-count="{{ total }}" data-sum="{{ rating_sum }}">
+  <div class="block-card__head">
+    <h2 id="reviews-title" class="block-card__title">Отзывы читателей</h2>
+    <div class="block-card__tools">
+      {% if total > 1 %}
+        <nav class="review-sort" aria-label="Порядок отзывов">
+          <a href="{{ request.path }}#reviews" class="{% if not by_likes %}active{% endif %}">Новые</a>
+          <a href="{{ request.path }}?rsort=likes#reviews" class="{% if by_likes %}active{% endif %}">Полезные</a>
+        </nav>
+      {% endif %}
+      <div class="rating-summary chip" data-rating-summary {% if not total %}hidden{% endif %}>
+        {% stars avg %} <strong>{{ avg|floatformat:1 }}</strong>
+        <span class="text-muted-ui">из 5, отзывов: {{ total }}</span>
+      </div>
+    </div>
+  </div>
+
+  {% if request.user.is_authenticated %}
+    {% if user_review %}
+      <div class="notice">
+        <div>
+          <h3 class="notice__title">Ваш отзыв опубликован</h3>
+          <p class="notice__text">Вы уже оценили эту книгу. Отзыв можно изменить или удалить.</p>
+        </div>
+        <div class="notice__actions">
+          <a class="btn btn-soft btn-sm" href="{% url 'reviews:edit' user_review.pk %}">Изменить</a>
+          <a class="btn btn-soft btn-soft--danger btn-sm" href="{% url 'reviews:delete' user_review.pk %}">Удалить</a>
+        </div>
+      </div>
+    {% else %}
+      <form class="review-form" method="post" action="{% url 'reviews:add' book.pk %}" novalidate id="review-form"
+            data-review-form data-endpoint="{% url 'review-list' %}" data-flash="Спасибо! Ваш отзыв опубликован."
+            data-edit-url="{% url 'reviews:edit' 0 %}" data-delete-url="{% url 'reviews:delete' 0 %}">
+        <h3 class="review-form__title">Оставить отзыв</h3>
+        {% csrf_token %}
+        <input type="hidden" name="book" value="{{ book.pk }}">
+        {% include "partials/_form_fields.html" %}
+        <button type="submit" class="btn btn-accent">Опубликовать отзыв</button>
+      </form>
+    {% endif %}
+  {% else %}
+    <div class="notice">
+      <div>
+        <h3 class="notice__title">Хотите оставить отзыв?</h3>
+        <p class="notice__text">Отзывы могут оставлять только зарегистрированные читатели.</p>
+      </div>
+      <div class="notice__actions">
+        <a class="btn btn-accent btn-sm" href="{% url 'users:login' %}?next={{ request.path }}">Войти</a>
+        <a class="btn btn-soft btn-sm" href="{% url 'users:register' %}">Регистрация</a>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="review-list">
+    {% for review in reviews %}
+      <article class="review">
+        <span class="avatar" aria-hidden="true">{{ review.user.username|slice:":1"|upper }}</span>
+        <div class="review__body">
+          <div class="review__head">
+            <span class="review__user">{{ review.user.username }}</span>
+            {% stars review.rating %}
+            <span class="review__date">{{ review.created_at|date:"d E Y" }}</span>
+          </div>
+          <p class="review__text">{{ review.text|linebreaksbr }}</p>
+          <div class="review__foot">
+            {% include "reviews/_like_button.html" %}
+            {% if review.user_id == request.user.id or request.user.is_staff %}
+              <div class="review__links">
+                {% if review.user_id == request.user.id %}<a class="link-soft" href="{% url 'reviews:edit' review.pk %}">Изменить</a>{% endif %}
+                <a class="link-danger" href="{% url 'reviews:delete' review.pk %}">Удалить</a>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    {% empty %}
+      <p class="hint-row"><i class="bi bi-chat-square-text" aria-hidden="true"></i>Отзывов пока нет. Станьте первым, кто оценит эту книгу.</p>
+    {% endfor %}
+  </div>
+</section>

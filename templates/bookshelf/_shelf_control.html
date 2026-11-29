@@ -1,0 +1,56 @@
+{% comment %}
+«Моя полка». Для гостя — ссылка на вход. Для вошедшего — выбор статуса и прогресс без перезагрузки (static/js/shelf.js).
+Корневой элемент [data-shelf]: data-book-id, data-item-id (id записи на полке, пусто, если книги нет), data-status.
+{% endcomment %}
+{% if not authenticated %}
+  <a class="btn btn-soft btn-sm {% if variant == 'card' %}w-100{% else %}w-100{% endif %}" href="{% url 'users:login' %}?next={{ request.get_full_path|urlencode }}">
+    <i class="bi bi-bookmark-plus me-1" aria-hidden="true"></i>{% if variant == "detail" %}Войдите, чтобы добавить на полку{% else %}На полку{% endif %}
+  </a>
+{% elif variant == "detail" %}
+  <section class="side-card shelf-control shelf-control--detail" data-shelf data-api="{% url 'bookshelf-list' %}" data-book-id="{{ book.pk }}"
+       data-book-title="{{ book.title }}" data-item-id="{{ item.id|default:'' }}" data-status="{{ current }}"
+       data-pages="{{ book.pages|default:'' }}" aria-labelledby="shelf-label-{{ book.pk }}">
+    <div class="side-card__head">
+      <h2 class="side-card__title" id="shelf-label-{{ book.pk }}">Моя полка</h2>
+      <span class="side-card__hint" data-shelf-hint>{% if item %}{% if book.pages %}стр. {{ current_page }} из {{ book.pages }}{% endif %}{% else %}книги нет на полке{% endif %}</span>
+    </div>
+    {% include "partials/_gauge.html" with percent=progress label="Прочитано" %}
+    <label class="field-label" for="shelf-select-{{ book.pk }}">Статус чтения</label>
+    <select id="shelf-select-{{ book.pk }}" class="form-select form-select--pill" data-shelf-select
+            data-label-on="Убрать с полки" data-label-off="Не на полке">
+      <option value="" {% if not current %}selected{% endif %}>{% if current %}Убрать с полки{% else %}Не на полке{% endif %}</option>
+      {% for value, label in statuses %}
+        <option value="{{ value }}" {% if current == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    {% if book.pages %}
+      <form class="page-form" data-progress-form novalidate {% if not item %}hidden{% endif %}>
+        <label class="field-label" for="page-input-{{ book.pk }}">Текущая страница</label>
+        <div class="page-form__row">
+          <input id="page-input-{{ book.pk }}" class="form-control form-control--pill" type="number" inputmode="numeric" name="current_page"
+                 min="0" max="{{ book.pages }}" value="{{ current_page }}" data-page-input>
+          <span class="page-form__total">из {{ book.pages }}</span>
+          <button type="submit" class="btn btn-accent btn-sm">Сохранить</button>
+        </div>
+        <p class="field-error" data-progress-error role="alert"></p>
+      </form>
+    {% endif %}
+  </section>
+{% else %}
+  <div class="shelf-control shelf-control--card" data-shelf data-api="{% url 'bookshelf-list' %}" data-book-id="{{ book.pk }}"
+       data-book-title="{{ book.title }}" data-item-id="{{ item.id|default:'' }}" data-status="{{ current }}" data-pages="{{ book.pages|default:'' }}">
+    <div class="shelf-progress" data-shelf-progress {% if current != "reading" and current != "read" %}hidden{% endif %}>
+      <div class="progress-line" role="progressbar" aria-label="Прогресс чтения" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ progress }}">
+        <span class="progress-line__fill" style="width: {{ progress }}%"></span>
+      </div>
+      <span class="shelf-progress__text" data-shelf-progress-text>{{ progress }}%{% if book.pages and current == "reading" %} · {{ current_page }} из {{ book.pages }} стр.{% endif %}</span>
+    </div>
+    <label class="visually-hidden" for="shelf-select-{{ book.pk }}">Моя полка: {{ book.title }}</label>
+    <select id="shelf-select-{{ book.pk }}" class="form-select form-select-sm form-select--pill" data-shelf-select>
+      <option value="" {% if not current %}selected{% endif %}>{% if current %}Убрать с полки{% else %}＋ На полку{% endif %}</option>
+      {% for value, label in statuses %}
+        <option value="{{ value }}" {% if current == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+{% endif %}

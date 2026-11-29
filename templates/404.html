@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Страница не найдена{% endblock %}
+{% block content %}
+  <div class="empty-state">
+    <i class="bi bi-compass empty-state__icon" aria-hidden="true"></i>
+    <h1 class="page-title">Страница не найдена</h1>
+    <p class="text-muted-ui">Возможно, адрес набран с ошибкой или книгу уже удалили.</p>
+    <a class="btn btn-accent rounded-pill" href="{% url 'books:book_list' %}">Перейти в каталог</a>
+  </div>
+{% endblock %}

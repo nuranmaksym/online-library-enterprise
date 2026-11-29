@@ -1,0 +1,23 @@
+{% load widget_tweaks %}
+<div class="form-error" data-error-for="__all__" role="alert">{% for error in form.non_field_errors %}{{ error }} {% endfor %}</div>
+{% for field in form.hidden_fields %}{{ field }}{% endfor %}
+{% for field in form.visible_fields %}
+  <div class="mb-3 field" data-field="{{ field.html_name }}">
+    {% if field.widget_type == "clearablefile" or field.widget_type == "file" %}
+      <label for="{{ field.id_for_label }}" class="field-label">{{ field.label }}</label>
+      {% if field.errors %}{% render_field field class="form-control is-invalid" %}{% else %}{% render_field field class="form-control" %}{% endif %}
+    {% elif field.widget_type == "select" %}
+      <div class="form-floating">
+        {% if field.errors %}{% render_field field class="form-select is-invalid" %}{% else %}{% render_field field class="form-select" %}{% endif %}
+        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+      </div>
+    {% else %}
+      <div class="form-floating">
+        {% if field.errors %}{% render_field field class="form-control is-invalid" placeholder=" " %}{% else %}{% render_field field class="form-control" placeholder=" " %}{% endif %}
+        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+      </div>
+    {% endif %}
+    <div class="field-error" data-error-for="{{ field.html_name }}" role="alert">{% for error in field.errors %}{{ error }} {% endfor %}</div>
+    {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+  </div>
+{% endfor %}

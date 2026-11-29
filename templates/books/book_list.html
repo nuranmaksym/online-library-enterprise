@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Каталог{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1 class="page-title">Каталог книг</h1>
+    <p class="page-sub">
+      {% if filters_active %}Найдено книг: {{ page_obj.paginator.count }}{% else %}Всего книг: {{ page_obj.paginator.count }}{% endif %}
+    </p>
+  </div>
+  {% if user.is_staff %}
+    <a class="btn btn-accent rounded-pill" href="{% url 'books:book_create' %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Добавить книгу</a>
+  {% endif %}
+</header>
+
+<nav class="genre-chips" aria-label="Быстрые фильтры по жанрам">
+  <a class="chip chip--all {% if not genre %}is-active{% endif %}" href="{% url 'books:book_list' %}">Все жанры</a>
+  {% for value, label in genre_options %}<a class="chip {% if value == genre %}is-active{% endif %}" href="{% url 'books:book_list' %}?genre={{ value }}">{{ label }}</a>{% endfor %}
+</nav>
+
+<form method="get" class="filters" aria-label="Поиск и фильтры" data-auto-submit>
+  <div class="filters__row">
+    <div class="f-3">
+      <div class="form-floating">
+        <input id="f-q" class="form-control" type="search" name="q" value="{{ q }}" placeholder=" ">
+        <label for="f-q">Название или автор</label>
+      </div>
+    </div>
+    <div class="f-3">
+      <div class="form-floating">
+        <select id="f-author" class="form-select" name="author">
+          <option value="">Все авторы</option>
+          {% for author in authors %}
+            <option value="{{ author.pk }}" {% if author.pk == selected_author %}selected{% endif %}>{{ author.full_name }}</option>
+          {% endfor %}
+        </select>
+        <label for="f-author">Автор</label>
+      </div>
+    </div>
+    <div class="f-2">
+      <div class="form-floating">
+        <select id="f-language" class="form-select" name="language">
+          <option value="">Любой</option>
+          {% for value, label in language_options %}<option value="{{ value }}" {% if value == language %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <label for="f-language">Язык</label>
+      </div>
+    </div>
+    <div class="f-2">
+      <div class="form-floating">
+        <select id="f-genre" class="form-select" name="genre">
+          <option value="">Любой</option>
+          {% for value, label in genre_options %}<option value="{{ value }}" {% if value == genre %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <label for="f-genre">Жанр</label>
+      </div>
+    </div>
+    <div class="f-2">
+      <div class="form-floating">
+        <select id="f-age" class="form-select" name="age_rating">
+          <option value="">Любой</option>
+          {% for value, label in age_options %}<option value="{{ value }}" {% if value == age_rating %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <label for="f-age">Возраст</label>
+      </div>
+    </div>
+    <div class="f-2">
+      <div class="form-floating">
+        <select id="f-rating" class="form-select" name="rating">
+          <option value="">Любой</option>
+          {% for value, label in rating_options %}<option value="{{ value }}" {% if value == rating %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <label for="f-rating">Рейтинг</label>
+      </div>
+    </div>
+    <div class="f-2">
+      <div class="form-floating">
+        <input id="f-from" class="form-control" type="number" name="year_from" value="{{ year_from|default_if_none:'' }}" placeholder=" ">
+        <label for="f-from">Год от</label>
+      </div>
+    </div>
+    <div class="f-2">
+      <div class="form-floating">
+        <input id="f-to" class="form-control" type="number" name="year_to" value="{{ year_to|default_if_none:'' }}" placeholder=" ">
+        <label for="f-to">Год до</label>
+      </div>
+    </div>
+    <div class="f-3">
+      <div class="form-floating">
+        <select id="f-sort" class="form-select" name="sort">
+          {% for key, label in sort_options %}
+            <option value="{{ key }}" {% if key == sort %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <label for="f-sort">Сортировка</label>
+      </div>
+    </div>
+    <div class="f-3 d-flex align-items-center gap-2">
+      <button type="submit" class="btn btn-accent rounded-pill">Применить</button>
+      {% if filters_active or sort != "title" %}<a class="btn btn-soft rounded-pill" href="{% url 'books:book_list' %}">Сбросить</a>{% endif %}
+    </div>
+  </div>
+</form>
+
+{% if books %}
+  <div class="book-grid">
+    {% for book in books %}{% include "books/_book_card.html" %}{% endfor %}
+  </div>
+  {% include "partials/_pagination.html" %}
+{% else %}
+  <div class="empty-state">
+    <i class="bi bi-search empty-state__icon" aria-hidden="true"></i>
+    <h2 class="section-title">Ничего не найдено</h2>
+    <p class="text-muted-ui">Измените условия поиска или сбросьте фильтры.</p>
+    <a class="btn btn-soft rounded-pill" href="{% url 'books:book_list' %}">Показать все книги</a>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'js/filters.js' %}" defer></script>{% endblock %}

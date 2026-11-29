@@ -1,0 +1,12 @@
+<div class="toast-container position-fixed top-0 end-0 p-3" id="toast-stack" aria-live="polite" aria-atomic="true">
+  {% for message in messages %}
+    <div class="toast app-toast toast-{{ message.tags|default:'info' }}" role="{% if message.tags == 'danger' %}alert{% else %}status{% endif %}" data-bs-delay="5000">
+      <div class="d-flex align-items-start">
+        <div class="toast-body">
+          <i class="bi {% if message.tags == 'success' %}bi-check-circle-fill{% elif message.tags == 'danger' %}bi-exclamation-octagon-fill{% elif message.tags == 'warning' %}bi-exclamation-triangle-fill{% else %}bi-info-circle-fill{% endif %} me-2" aria-hidden="true"></i>{{ message }}
+        </div>
+        <button type="button" class="btn-close me-2 mt-2" data-bs-dismiss="toast" aria-label="Закрыть"></button>
+      </div>
+    </div>
+  {% endfor %}
+</div>

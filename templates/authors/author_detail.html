@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ author.full_name }}{% endblock %}
+
+{% block content %}
+<nav aria-label="Навигация" class="crumbs">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'books:author_list' %}">Авторы</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ author.full_name }}</li>
+  </ol>
+</nav>
+
+<div class="block-card author-hero">
+  {% if user.is_staff %}
+    <div class="panel-tools">
+      <a class="icon-btn" href="{% url 'books:author_update' author.pk %}" title="Редактировать" aria-label="Редактировать автора"><i class="bi bi-pencil-square" aria-hidden="true"></i></a>
+      <a class="icon-btn icon-btn--danger" href="{% url 'books:author_delete' author.pk %}" title="Удалить" aria-label="Удалить автора"><i class="bi bi-trash3" aria-hidden="true"></i></a>
+    </div>
+  {% endif %}
+  <div class="author-hero__row">
+    <span class="avatar avatar--xl" aria-hidden="true">{{ author.last_name|slice:":1"|upper }}</span>
+    <div class="author-hero__body">
+      <h1 class="page-title">{{ author.full_name }}</h1>
+      <div class="detail-head__chips">
+        {% if author.country %}<span class="tag tag--genre"><i class="bi bi-geo-alt" aria-hidden="true"></i>{{ author.country }}</span>{% endif %}
+        {% if author.birth_date %}<span class="tag tag--age"><i class="bi bi-calendar3" aria-hidden="true"></i>Родился {{ author.birth_date|date:"d E Y" }}</span>
+        {% elif author.birth_year %}<span class="tag tag--age"><i class="bi bi-calendar3" aria-hidden="true"></i>Год рождения: {{ author.birth_year }}</span>{% endif %}
+      </div>
+      <div class="prose">
+        {% if author.biography %}{{ author.biography|linebreaks }}{% else %}<p class="text-muted-ui">Биография пока не добавлена.</p>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2 class="section-title">Книги автора</h2>
+{% if books %}
+  <div class="book-grid">
+    {% for book in books %}{% include "books/_book_card.html" %}{% endfor %}
+  </div>
+{% else %}
+  <p class="text-muted-ui">У этого автора пока нет книг в каталоге.</p>
+{% endif %}
+{% endblock %}

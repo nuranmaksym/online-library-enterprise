@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Авторы{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1 class="page-title">Авторы</h1>
+    <p class="page-sub">Всего авторов: {{ page_obj.paginator.count }}</p>
+  </div>
+  {% if user.is_staff %}
+    <a class="btn btn-accent rounded-pill" href="{% url 'books:author_create' %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Добавить автора</a>
+  {% endif %}
+</header>
+
+{% if authors %}
+  <div class="author-grid">
+    {% for author in authors %}
+        <a class="author-card card-lift" href="{{ author.get_absolute_url }}">
+          <span class="avatar avatar--lg" aria-hidden="true">{{ author.last_name|slice:":1"|upper }}</span>
+          <span class="author-card__text">
+            <span class="author-card__name">{{ author.full_name }}</span>
+            <span class="author-card__meta">{% if author.country %}{{ author.country }}, {% endif %}{% if author.birth_year %}род. {{ author.birth_year }}, {% elif author.birth_date %}род. {{ author.birth_date|date:"Y" }}, {% endif %}книг: {{ author.books_count }}</span>
+          </span>
+        </a>
+    {% endfor %}
+  </div>
+  {% include "partials/_pagination.html" %}
+{% else %}
+  <div class="empty-state"><p class="text-muted-ui">Авторов пока нет.</p></div>
+{% endif %}
+{% endblock %}

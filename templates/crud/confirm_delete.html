@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div>
+      <h1 class="page-title">{{ page_title }}</h1>
+      <p class="lead-text">Удалить «{{ object }}»?</p>
+      <p class="text-muted-ui">{{ warning }}</p>
+      <form method="post" class="form-actions">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-lg rounded-pill">Да, удалить</button>
+        <a class="btn btn-soft btn-lg rounded-pill" href="{{ object.get_absolute_url }}">Отмена</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% load reviews_tags %}
+<div class="review-list review-list--profile">
+{% for review in reviews %}
+  <article class="review">
+    <div class="review__body">
+      <div class="review__head">
+        <a class="review__user link-soft" href="{{ review.book.get_absolute_url }}">{{ review.book.title }}</a>
+        <span class="review__date">{{ review.book.author.full_name }}</span>
+      </div>
+      <div class="review__head">
+        {% stars review.rating %}
+        <span class="review__date">{{ review.created_at|date:"d E Y" }}</span>
+        <span class="chip" title="Сколько читателей отметили рецензию полезной">Полезно 👍 {{ review.likes_count }}</span>
+      </div>
+      <p class="review__text">{{ review.text|linebreaksbr }}</p>
+      <div class="review__links">
+        <a class="link-soft" href="{% url 'reviews:edit' review.pk %}">Изменить</a>
+        <a class="link-danger" href="{% url 'reviews:delete' review.pk %}">Удалить</a>
+      </div>
+    </div>
+  </article>
+{% empty %}
+  <div class="empty-state empty-state--inline">
+    <p class="empty-state__text">Вы пока не оставили ни одного отзыва.</p>
+    <a class="btn btn-soft btn-sm" href="{% url 'books:book_list' %}">Выбрать книгу в каталоге</a>
+  </div>
+{% endfor %}
+</div>

@@ -1,0 +1,13 @@
+{% load bookshelf_tags %}
+<article class="shelf-item" data-shelf-item data-book-id="{{ item.book_id }}">
+  <div class="shelf-item__cover">{% include "books/_cover.html" with book=item.book %}</div>
+  <div class="shelf-item__body">
+    <h3 class="shelf-item__title"><a href="{{ item.book.get_absolute_url }}">{{ item.book.title }}</a></h3>
+    <p class="shelf-item__author">{{ item.book.author.full_name }}</p>
+    {% include "books/_tags.html" with book=item.book %}
+    <div class="shelf-item__actions">
+      {% shelf_control item.book "card" %}
+    </div>
+    <span class="shelf-item__date">Изменено {{ item.updated_at|date:"d E Y" }}{% if item.status == "reading" and item.book.pages %} · <a class="link-soft" href="{{ item.book.get_absolute_url }}#shelf-select-{{ item.book_id }}">обновить страницу</a>{% endif %}</span>
+  </div>
+</article>
